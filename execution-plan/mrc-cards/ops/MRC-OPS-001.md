@@ -38,25 +38,21 @@ This card assumes access to a Windows Server domain controller, or a management 
    ```powershell
    .\MRC-OPS-001.ps1
    ```
-   — Expected result: the script runs `repadmin /replsummary` enterprise-wide (no scope argument, which defaults to `*` — every DC repadmin can reach), parses each DC's outbound ("Source DSA") and inbound ("Destination DSA") rows, and — for any DC showing one or more failures — automatically runs `repadmin /showrepl <DC>` for a verbose per-partner drill-down. — Capture: the script writes a timestamped report to `.\reports\MRC-OPS-001_<yyyyMMdd-HHmmss>.txt` by default (note the console-printed path; use `-OutputPath` to direct it to a shared evidence drive). — Stop/continue: if the script errors before producing any report (e.g., `repadmin.exe` not found on this host — RSAT AD DS tools not installed), fall back to the manual path in Section 5.2 for this cycle and log the tooling gap as a routine finding.
+   — Expected result: the script runs `repadmin /replsummary` on all DCs, parses each DC's outbound ("Source DSA") and inbound ("Destination DSA") rows, and pipes any errors to Review_Errors/DC_Repl_Failures.csv. 
 4. Read the script's console summary line (`Repadmin replication check complete. X passed / Y failed / Z warning(s).`) and check `$LASTEXITCODE` (`0` = every row passed with no staleness warnings; `1` = at least one replication failure, one stale link, or an unreachable scope). — Expected result: exit code `0`. — Capture: console output. — Stop/continue: if exit code is `1`, proceed to step 5.
-5. Open the report file. Its `SUMMARY` section lists every row with `Target`, `CheckName` (`Replication-Outbound` or `Replication-Inbound`), `Result`, and `Detail` (delta time, fail count, and repadmin's own error text if present). Locate every row where `Result` is `Fail` or `Warning`. — Expected result: either zero non-Pass rows (clean cycle, file the report and close the cycle) or an identified list of affected DCs and directions. — Capture: the full report file (summary table + raw `/replsummary` output + any `/showrepl` drill-down) filed as this cycle's evidence. — Stop/continue: for any `Fail` row, check the error code/text against the triage table in Section 5.3 before deciding urgency; a `Warning`-only row (stale delta, zero failures) is a lower-urgency watch item — see Section 5.3.
-6. If the script's default 24-hour staleness threshold does not match local policy, re-run with an explicit value, e.g. `.\MRC-OPS-001.ps1 -MaxDeltaHours 12`.
+5. Review the Repl_Failures if any. Document next steps, including research into root cause of error.  
 
 ### 5.2 Manual path (fallback / spot-check verification)
 
-1. On a DC or RSAT-enabled workstation, open an elevated Command Prompt or PowerShell session and run:
+1. On a DC or RSAT-enabled workstation, open an elevated Command Prompt or PowerShell session and run on each DC:
    ```
-   repadmin /replsummary > repsummary_<yyyy-MM-dd>.txt
+   repadmin /replsummary 
    ```
-   — Expected result: a two-table report (Source DSA / outbound, then Destination DSA / inbound), one row per DC, each showing largest replication delta, fails/total, and (if any failures) an error code and message. — Capture: the redirected output file, added to the evidence package. — Stop/continue: continue to step 2 regardless of result.
-2. Review every row. A row is a finding if its `fails/total` column shows any failures, or if its largest-delta value looks abnormally high for local policy (a common starting threshold is 24 hours, but confirm against organizational policy). — Expected result: a complete list of affected DCs/directions (may be empty). — Capture: annotate the saved output file with which rows are findings. — Stop/continue: check every failure's error code/text against the triage table in Section 5.3 to decide escalate-now vs. log-routine.
+2. Review every row. A row is a finding if its `fails/total` column shows any failures, or if its largest-delta value looks abnormally high for local policy.
 3. For any DC with a nonzero fail count, get verbose per-partner detail:
    ```
    repadmin /showrepl <DCName> > showrepl_<DCName>_<yyyy-MM-dd>.txt
    ```
-   — Expected result: per-naming-context inbound/outbound neighbor detail, including last success time, last failure time, consecutive failure count, and the specific error for each replication partner link. — Capture: append or file alongside the summary output. — Stop/continue: continue.
-4. File all output files (from either path) in the cycle's evidence location (Section 6). — Expected result: a complete file set covering this cycle's findings. — Capture: the evidence bundle. — Stop/continue: this cycle's data collection is complete.
 
 ### 5.3 Common failure signatures (triage reference, not exhaustive)
 
