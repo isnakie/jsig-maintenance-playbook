@@ -24,7 +24,7 @@
 
 ## 4. Safety / Handling Precautions
 
-No physical hazard is inherent to this task. `repadmin.exe /replsummary` and `/showrepl` (run without any state-changing switch, as specified below — never `/replicate`, `/removelingeringobjects`, `/removeref`, or `/options`) are read-only against Active Directory replication metadata; they do not modify configuration or force replication. Running them against a production domain controller does not require a change-control window on its own, but if a failure is found and remediation is attempted afterward, that remediation follows the organization's standard change-control/maintenance-window process. Do not export diagnostic output (which can include hostnames and internal site topology) to unauthorized media or systems. If using the companion PowerShell script (Section 5.1), review it and test in a non-production environment first — see the disclaimer in [`scripts/README.md`](../scripts/README.md) and the script's own `.NOTES` block.
+`repadmin.exe /replsummary` and `/showrepl` are read-only against Active Directory replication metadata. Do not export diagnostic output to unauthorized media or systems. 
 
 ## 5. Procedure
 
