@@ -24,7 +24,7 @@
 
 ## 4. Safety / Handling Precautions
 
-No physical hazard is inherent to this task. `dcdiag.exe` (run without `/fix` or any repair switch, as specified below) is read-only against Active Directory, DNS, and replication state — it does not modify configuration. Running it against a production domain controller does not require a change-control window on its own, but if a failure is found and remediation is attempted afterward, that remediation follows the organization's standard change-control/maintenance-window process. Do not export diagnostic output (which can include hostnames, site topology, and service-account names) to unauthorized media or systems. If using the companion PowerShell script (Section 5.1), review it and test in a non-production environment first — see the disclaimer in [`scripts/README.md`](../scripts/README.md) and the script's own `.NOTES` block.
+`dcdiag.exe` (run without `/fix` or any repair switch, as specified below) is read-only against Active Directory, DNS, and replication state — it does not modify configuration. Do not export diagnostic output (which can include hostnames, site topology, and service-account names) to unauthorized media or systems.
 
 ## 5. Procedure
 
