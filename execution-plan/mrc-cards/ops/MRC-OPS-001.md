@@ -62,15 +62,9 @@ This card assumes access to a Windows Server domain controller, or a management 
 
 | Repadmin error code / text | Typical meaning | Immediate action |
 |---|---|---|
-| `1722` — The RPC server is unavailable | Network path, firewall, or the destination DC's RPC service is blocking/down between the two DCs | **Escalate immediately** per Section 6; replication between this pair of DCs is not occurring at all |
-| `1753` — There are no more endpoints available from the endpoint mapper | RPC dynamic-port range is blocked (commonly a firewall/network-path issue between sites) | **Escalate immediately** |
 | `8524` — The DSA operation is unable to proceed because of a DNS lookup failure | The source or destination DC cannot resolve its replication partner's name — usually a DNS health issue | **Escalate immediately**; also consider running [MRC-OPS-003](MRC-OPS-003.md) (DNS zone health review) out of cycle |
 | `1256` / `1256` "The remote system is not available" | Destination DC is unreachable (offline, network segmented, or powered down) | **Escalate immediately**; confirm whether the DC is a planned outage before treating as an incident |
 | `-2146893022` (Kerberos: target principal name is incorrect) or other Kerberos-auth failures | Usually a time-skew issue between DCs, or a broken secure channel/computer-account password mismatch | **Escalate immediately**; check time sync (`w32tm /query /status`) as a first troubleshooting step |
-| `8606` — Insufficient attributes were given to create an object / lingering object errors | A lingering object or USN rollback condition — can indicate a DC was restored from an old backup/snapshot outside supported tombstone lifetime | **Escalate immediately**; do not attempt `/removelingeringobjects` without following the organization's own remediation procedure — this script/card is detection-only |
-| Zero failures, but largest delta exceeds the `-MaxDeltaHours` threshold (default 24h) | Replication is succeeding but infrequent — could be an intentional low-bandwidth site schedule, or a link that is technically up but rarely triggered | Log as a routine finding; confirm against the site link's configured replication schedule before treating as abnormal |
-
-This table reflects general `repadmin` error semantics for the assumed Windows Server/AD baseline and is not exhaustive. For an error not listed here, use the plain-language message repadmin itself prints, together with organizational AD-support experience, to judge urgency.
 
 ## 6. Validation, Evidence, Findings, Escalation, Closure
 
