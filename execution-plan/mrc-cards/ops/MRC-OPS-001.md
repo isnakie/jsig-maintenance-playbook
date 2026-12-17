@@ -14,15 +14,13 @@
 
 ## 2. References
 
-**JSIG relationship:** none — this is a pure operational/functional-health task, not a JSIG control requirement. See [`OPERATIONAL-TASKING.md`](../../OPERATIONAL-TASKING.md#purpose-and-scope) for which tasks operationally support (without being required by) a nearby control family.
-
-**Other references:** [OPERATIONAL-TASKING.md](../../OPERATIONAL-TASKING.md#calendar) (source row) · [ROLE-CROSSWALK.md](../../ROLE-CROSSWALK.md) (Responsible/Accountable mapping) · [ESCALATION-MATRIX.md](../../templates/ESCALATION-MATRIX.md) (CAT-tier SLA/routing, if a finding results in a security-relevant exception) · [MRC-OPS-002](MRC-OPS-002.md) (DCDIAG full health check — a broader weekly check that also touches replication; this task is the tighter daily early-warning check) · [`scripts/MRC-OPS-001.ps1`](../scripts/MRC-OPS-001.ps1) (companion automation script) · [`scripts/README.md`](../scripts/README.md) (automation-script standard)
+**JSIG relationship:** N/A — Operational Only
 
 ## 3. Personnel / RACI
 
 | Responsible (executes) | Accountable | Consulted | Informed |
 |---|---|---|---|
-| System Administrator | **ISSM** | ISSO | AO/DAO |
+| System Administrator | **SysAdmin Lead** | ISSO | ISSM |
 
 ## 4. Safety / Handling Precautions
 
